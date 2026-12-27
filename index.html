@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>把你的名字放进2027的烟花里</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#070b24;color:#fff;min-height:100dvh;display:flex;justify-content:center}
+  .phone{width:100%;max-width:430px;min-height:100dvh;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1b2560 0%,#0a1030 55%,#05081c 100%)}
+  canvas#sky{position:absolute;inset:0;width:100%;height:100%}
+  .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.5px 1.5px at 62% 30%,#ffd98a99,transparent),radial-gradient(1px 1px at 30% 42%,#fff7,transparent),radial-gradient(1.5px 1.5px at 88% 44%,#fff9,transparent),radial-gradient(1px 1px at 45% 8%,#fff8,transparent)}
+  .screen{position:relative;z-index:2;min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:36px 26px 48px;text-align:center}
+  .screen.on{display:flex}
+  .kicker{letter-spacing:.35em;font-size:13px;color:#ffd98a;margin-bottom:14px}
+  .year{font-size:104px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff3c4,#ffb340 70%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px #ffb34033}
+  h1{font-size:27px;line-height:1.45;margin:18px 0 10px}
+  .sub{color:#c9d2ff;font-size:15px;line-height:1.7}
+  .count{display:flex;gap:10px;margin:28px 0 8px}
+  .count div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;min-width:64px;padding:12px 6px;backdrop-filter:blur(4px)}
+  .count b{display:block;font-size:28px;color:#ffd98a;font-variant-numeric:tabular-nums}
+  .count span{font-size:12px;color:#aeb9f5}
+  .btn{margin-top:26px;border:none;cursor:pointer;background:linear-gradient(90deg,#ff7a59,#ffb340);color:#3a1503;font-size:18px;font-weight:800;padding:16px 38px;border-radius:999px;box-shadow:0 10px 32px #ff8a3d66}
+  .btn:active{transform:scale(.97)}
+  .hint{margin-top:14px;font-size:13px;color:#8f9bd9}
+  .name-fire{font-size:44px;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 18px #ffb340,0 0 46px #ff7a59,0 0 90px #ff4d6d;animation:pulse 1.6s ease-in-out infinite;word-break:break-all}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .bless{margin-top:20px;font-size:16px;line-height:1.85;color:#ffe9bd;max-width:320px}
+  .ticket{margin-top:30px;width:100%;max-width:340px;background:linear-gradient(135deg,#fff8e7,#ffe3ec);color:#5b2333;border-radius:20px;padding:22px 20px;position:relative;box-shadow:0 18px 44px #0008}
+  .ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:22px;height:22px;background:#0a1030;border-radius:50%;transform:translateY(-50%)}
+  .ticket:before{left:-11px}.ticket:after{right:-11px}
+  .ticket .t1{letter-spacing:.3em;font-size:12px;color:#c2547a}
+  .ticket .t2{font-size:30px;font-weight:900;margin:8px 0}
+  .ticket .t3{font-size:14px;line-height:1.7;color:#7a4356;border-top:2px dashed #e8a7bd;margin-top:14px;padding-top:14px}
+  .from{margin-top:18px;color:#ffd98a;font-size:15px}
+  .panel{position:absolute;z-index:5;left:14px;right:14px;bottom:14px;background:#0d1438e8;border:1px solid #ffffff2b;border-radius:18px;padding:14px;backdrop-filter:blur(8px)}
+  .panel p{font-size:12px;color:#ffd98a;margin-bottom:10px;letter-spacing:.1em}
+  .panel .row{display:flex;gap:8px}
+  .panel input{flex:1;min-width:0;background:#ffffff12;border:1px solid #ffffff2b;border-radius:10px;color:#fff;padding:10px;font-size:14px;outline:none}
+  .panel input::placeholder{color:#7e8ac9}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="stars"></div>
+  <canvas id="sky"></canvas>
+
+  <!-- 第一屏：倒计时 -->
+  <section class="screen on" id="s1">
+    <div class="kicker">跨 年 惊 喜</div>
+    <div class="year">2027</div>
+    <h1>把<span class="who">皮蛋瘦肉粥先生</span>的名字<br>放进新年的烟花里</h1>
+    <p class="sub">零点一到，烟花为你一个人亮</p>
+    <div class="count">
+      <div><b id="cd">--</b><span>天</span></div>
+      <div><b id="ch">--</b><span>时</span></div>
+      <div><b id="cm">--</b><span>分</span></div>
+      <div><b id="cs">--</b><span>秒</span></div>
+    </div>
+    <button class="btn" id="unlock">🎆 提前解锁看看</button>
+    <p class="hint">零点自动解锁 · 也可以提前打开看看</p>
+  </section>
+
+  <!-- 第二屏：烟花+名字 -->
+  <section class="screen" id="s2">
+    <div class="kicker">HAPPY NEW YEAR</div>
+    <div class="name-fire who">皮蛋瘦肉粥先生</div>
+    <p class="bless" id="blessOut">2026年末刚巧赶上了你，是我最舍不得折算的运气。2027新的一年，愿我们不负相遇，越来越好。</p>
+    <button class="btn" id="more">再放一轮烟花</button>
+    <button class="btn" id="toTicket" style="background:#ffffff1c;color:#ffd98a;box-shadow:none;border:1px solid #ffd98a88">还有一张券，拆开看看 →</button>
+  </section>
+
+  <!-- 第三屏：见面券 -->
+  <section class="screen" id="s3">
+    <div class="kicker">新 年 礼 物</div>
+    <h1 style="margin-top:0">送你一张券</h1>
+    <div class="ticket">
+      <div class="t1">2027 · 见 面 券</div>
+      <div class="t2">凭此券见一面</div>
+      <div class="t3">有效期：2027 全年<br>使用方式：想我的时候，截图发给我<br>备注：不可退换，必须兑现</div>
+    </div>
+    <p class="from">—— <span id="fromOut">酥皮咸蛋黄女士</span>，2027.01.01</p>
+    <button class="btn" id="again">回到烟花 🎆</button>
+  </section>
+
+  <!-- 演示面板：正式版隐藏 -->
+  <div class="panel" id="panel" style="display:none">
+    <p>演示版 · 改成 TA 的名字试试</p>
+    <div class="row">
+      <input id="inName" placeholder="收礼人名字" maxlength="8">
+      <input id="inFrom" placeholder="你的署名" maxlength="8">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="inBless" placeholder="一句祝福（可不填）" maxlength="60">
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const screens=['s1','s2','s3'];
+function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));}
+
+// 倒计时到 2027-01-01 00:00 本地时间
+const target=new Date('2027-01-01T00:00:00').getTime();
+function tick(){
+  let d=Math.max(0,target-Date.now());
+  const day=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60,s=Math.floor(d/1e3)%60;
+  $('cd').textContent=day;$('ch').textContent=String(h).padStart(2,'0');
+  $('cm').textContent=String(m).padStart(2,'0');$('cs').textContent=String(s).padStart(2,'0');
+  if(d===0){show('s2');boom(9);}
+}
+tick();setInterval(tick,1000);
+
+// 烟花
+const cv=$('sky'),ctx=cv.getContext('2d');let parts=[],raf=null;
+function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;}
+size();addEventListener('resize',size);
+const colors=['#ffb340','#ff7a59','#ff4d6d','#ffd98a','#7ae0ff','#c39bff'];
+function boom(n){
+  for(let i=0;i<n;i++){
+    const x=(0.15+Math.random()*0.7)*cv.width,y=(0.12+Math.random()*0.4)*cv.height,c=colors[i%colors.length];
+    for(let j=0;j<70;j++){
+      const a=Math.random()*Math.PI*2,v=(1+Math.random()*4.2)*devicePixelRatio;
+      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c});
+    }
+  }
+  if(!raf)loop();
+}
+function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.035*devicePixelRatio;p.vx*=0.985;p.life-=0.011;
+    ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;
+    ctx.beginPath();ctx.arc(p.x,p.y,2.1*devicePixelRatio,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  raf=parts.length?requestAnimationFrame(loop):(ctx.clearRect(0,0,cv.width,cv.height),null);
+}
+$('unlock').onclick=()=>{show('s2');boom(7);setTimeout(()=>boom(5),650);};
+$('more').onclick=()=>boom(6);
+$('toTicket').onclick=()=>{show('s3');boom(3);};
+$('again').onclick=()=>{show('s2');boom(6);};
+
+// 演示面板实时改名
+$('inName').oninput=e=>{const v=e.target.value.trim()||'皮蛋瘦肉粥先生';document.querySelectorAll('.who').forEach(el=>el.textContent=v);};
+$('inFrom').oninput=e=>{$('fromOut').textContent=e.target.value.trim()||'酥皮咸蛋黄女士';};
+$('inBless').oninput=e=>{$('blessOut').textContent=e.target.value.trim()||'2026年末刚巧赶上了你，是我最舍不得折算的运气。2027新的一年，愿我们不负相遇，越来越好。';};
+</script>
+</body>
+</html>
