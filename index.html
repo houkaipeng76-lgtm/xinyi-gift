@@ -3,29 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>把你的名字放进2027的烟花里</title>
+<title>把TA的名字放进2027的烟花里</title>
+<meta name="description" content="填上名字和祝福，生成专属链接，跨年夜发给TA，零点烟花里亮起TA的名字。">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#070b24;color:#fff;min-height:100dvh;display:flex;justify-content:center}
   .phone{width:100%;max-width:430px;min-height:100dvh;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1b2560 0%,#0a1030 55%,#05081c 100%)}
-  canvas#sky{position:absolute;inset:0;width:100%;height:100%}
+  canvas#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.5px 1.5px at 62% 30%,#ffd98a99,transparent),radial-gradient(1px 1px at 30% 42%,#fff7,transparent),radial-gradient(1.5px 1.5px at 88% 44%,#fff9,transparent),radial-gradient(1px 1px at 45% 8%,#fff8,transparent)}
   .screen{position:relative;z-index:2;min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:36px 26px 48px;text-align:center}
   .screen.on{display:flex}
   .kicker{letter-spacing:.35em;font-size:13px;color:#ffd98a;margin-bottom:14px}
-  .year{font-size:104px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff3c4,#ffb340 70%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px #ffb34033}
+  .year{font-size:104px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff3c4,#ffb340 70%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .year.sm{font-size:72px}
   h1{font-size:27px;line-height:1.45;margin:18px 0 10px}
   .sub{color:#c9d2ff;font-size:15px;line-height:1.7}
   .count{display:flex;gap:10px;margin:28px 0 8px}
-  .count div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;min-width:64px;padding:12px 6px;backdrop-filter:blur(4px)}
+  .count div{background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;min-width:64px;padding:12px 6px}
   .count b{display:block;font-size:28px;color:#ffd98a;font-variant-numeric:tabular-nums}
   .count span{font-size:12px;color:#aeb9f5}
-  .btn{margin-top:26px;border:none;cursor:pointer;background:linear-gradient(90deg,#ff7a59,#ffb340);color:#3a1503;font-size:18px;font-weight:800;padding:16px 38px;border-radius:999px;box-shadow:0 10px 32px #ff8a3d66}
+  .btn{margin-top:22px;border:none;cursor:pointer;background:linear-gradient(90deg,#ff7a59,#ffb340);color:#3a1503;font-size:18px;font-weight:800;padding:16px 38px;border-radius:999px;box-shadow:0 10px 32px #ff8a3d66;font-family:inherit}
   .btn:active{transform:scale(.97)}
-  .hint{margin-top:14px;font-size:13px;color:#8f9bd9}
-  .name-fire{font-size:44px;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 18px #ffb340,0 0 46px #ff7a59,0 0 90px #ff4d6d;animation:pulse 1.6s ease-in-out infinite;word-break:break-all}
+  .btn.ghost{background:#ffffff1c;color:#ffd98a;box-shadow:none;border:1px solid #ffd98a88;font-size:16px;padding:13px 30px}
+  .hint{margin-top:14px;font-size:13px;color:#8f9bd9;line-height:1.7}
+  .name-fire{font-size:64px;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 18px #ffb340,0 0 46px #ff7a59,0 0 90px #ff4d6d;animation:pulse 1.6s ease-in-out infinite;word-break:break-all;max-width:100%}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-  .bless{margin-top:20px;font-size:16px;line-height:1.85;color:#ffe9bd;max-width:320px}
+  .bless{margin-top:20px;font-size:17px;line-height:1.85;color:#ffe9bd;max-width:320px;word-break:break-word}
   .ticket{margin-top:30px;width:100%;max-width:340px;background:linear-gradient(135deg,#fff8e7,#ffe3ec);color:#5b2333;border-radius:20px;padding:22px 20px;position:relative;box-shadow:0 18px 44px #0008}
   .ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:22px;height:22px;background:#0a1030;border-radius:50%;transform:translateY(-50%)}
   .ticket:before{left:-11px}.ticket:after{right:-11px}
@@ -33,23 +36,58 @@
   .ticket .t2{font-size:30px;font-weight:900;margin:8px 0}
   .ticket .t3{font-size:14px;line-height:1.7;color:#7a4356;border-top:2px dashed #e8a7bd;margin-top:14px;padding-top:14px}
   .from{margin-top:18px;color:#ffd98a;font-size:15px}
-  .panel{position:absolute;z-index:5;left:14px;right:14px;bottom:14px;background:#0d1438e8;border:1px solid #ffffff2b;border-radius:18px;padding:14px;backdrop-filter:blur(8px)}
-  .panel p{font-size:12px;color:#ffd98a;margin-bottom:10px;letter-spacing:.1em}
-  .panel .row{display:flex;gap:8px}
-  .panel input{flex:1;min-width:0;background:#ffffff12;border:1px solid #ffffff2b;border-radius:10px;color:#fff;padding:10px;font-size:14px;outline:none}
-  .panel input::placeholder{color:#7e8ac9}
+  /* 填写页 */
+  .form{width:100%;max-width:350px;margin-top:26px;text-align:left}
+  .form label{display:block;font-size:13px;color:#ffd98a;letter-spacing:.12em;margin:16px 0 7px}
+  .form input,.form textarea{width:100%;background:#ffffff12;border:1px solid #ffffff2e;border-radius:12px;color:#fff;padding:13px 14px;font-size:16px;outline:none;font-family:inherit;resize:none}
+  .form input:focus,.form textarea:focus{border-color:#ffb340}
+  .form input::placeholder,.form textarea::placeholder{color:#7e8ac9}
+  .form input.err{border-color:#ff4d6d;animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .form .btn{width:100%;padding:16px 0}
+  .linkbox{display:none;width:100%;max-width:350px;margin-top:18px;background:#0d1438e8;border:1px solid #ffd98a66;border-radius:14px;padding:14px;text-align:left}
+  .linkbox.on{display:block}
+  .linkbox p{font-size:13px;color:#ffd98a;margin-bottom:8px}
+  .linkbox textarea{width:100%;background:#ffffff10;border:1px solid #ffffff2b;border-radius:10px;color:#c9d2ff;padding:10px;font-size:13px;line-height:1.5;outline:none;font-family:inherit;resize:none;word-break:break-all}
+  .topback{position:absolute;z-index:6;top:16px;left:16px;background:#ffffff1c;border:1px solid #ffffff33;color:#ffd98a;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit;display:none}
+  .topback.on{display:block}
+  .makemine{margin-top:26px;background:none;border:none;color:#8f9bd9;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-family:inherit}
 </style>
 </head>
 <body>
 <div class="phone">
   <div class="stars"></div>
   <canvas id="sky"></canvas>
+  <button class="topback" id="backBtn">← 返回修改</button>
 
-  <!-- 第一屏：倒计时 -->
-  <section class="screen on" id="s1">
+  <!-- 填写页（无参数时） -->
+  <section class="screen" id="s0">
+    <div class="kicker">跨 年 惊 喜</div>
+    <div class="year sm">2027</div>
+    <h1>把TA的名字<br>放进新年的烟花里</h1>
+    <p class="sub">填好生成专属链接，微信发给TA<br>零点一到，烟花里亮起TA的名字</p>
+    <div class="form">
+      <label for="inName">收礼人名字 *</label>
+      <input id="inName" placeholder="比如：小满" maxlength="12" autocomplete="off">
+      <label for="inBless">一句祝福（可不填）</label>
+      <textarea id="inBless" rows="2" placeholder="新的一年，愿你想要的都得到。我们明年见。" maxlength="80"></textarea>
+      <label for="inFrom">你的署名</label>
+      <input id="inFrom" placeholder="比如：阿哲" maxlength="12" autocomplete="off">
+      <button class="btn" id="genBtn">🎆 生成专属链接</button>
+      <button class="btn ghost" id="previewBtn" style="width:100%">先预览效果</button>
+    </div>
+    <div class="linkbox" id="linkBox">
+      <p id="linkTip">链接已复制，粘贴到微信发给TA就行 👇</p>
+      <textarea id="linkOut" rows="3" readonly></textarea>
+      <p class="hint" style="margin-top:10px">建议跨年夜 23:59 发。TA提前点开是倒计时，零点自动放烟花；零点后点开也直接有烟花，不会错过。</p>
+    </div>
+  </section>
+
+  <!-- 礼物第一屏：倒计时 -->
+  <section class="screen" id="s1">
     <div class="kicker">跨 年 惊 喜</div>
     <div class="year">2027</div>
-    <h1>把<span class="who">皮蛋瘦肉粥先生</span>的名字<br>放进新年的烟花里</h1>
+    <h1>把<span class="who">小满</span>的名字<br>放进新年的烟花里</h1>
     <p class="sub">零点一到，烟花为你一个人亮</p>
     <div class="count">
       <div><b id="cd">--</b><span>天</span></div>
@@ -58,19 +96,21 @@
       <div><b id="cs">--</b><span>秒</span></div>
     </div>
     <button class="btn" id="unlock">🎆 提前解锁看看</button>
-    <p class="hint">零点自动解锁 · 也可以提前打开看看</p>
+    <p class="hint">零点自动解锁 · 也可以提前打开</p>
+    <button class="makemine" data-makemine>我也要做一个 →</button>
   </section>
 
-  <!-- 第二屏：烟花+名字 -->
+  <!-- 礼物第二屏：烟花+名字 -->
   <section class="screen" id="s2">
     <div class="kicker">HAPPY NEW YEAR</div>
-    <div class="name-fire who">皮蛋瘦肉粥先生</div>
-    <p class="bless" id="blessOut">2026年末刚巧赶上了你，是我最舍不得折算的运气。2027新的一年，愿我们不负相遇，越来越好。</p>
+    <div class="name-fire who" id="nameFire">小满</div>
+    <p class="bless" id="blessOut"></p>
     <button class="btn" id="more">再放一轮烟花</button>
-    <button class="btn" id="toTicket" style="background:#ffffff1c;color:#ffd98a;box-shadow:none;border:1px solid #ffd98a88">还有一张券，拆开看看 →</button>
+    <button class="btn ghost" id="toTicket">还有一张券，拆开看看 →</button>
+    <button class="makemine" data-makemine>我也要做一个 →</button>
   </section>
 
-  <!-- 第三屏：见面券 -->
+  <!-- 礼物第三屏：见面券 -->
   <section class="screen" id="s3">
     <div class="kicker">新 年 礼 物</div>
     <h1 style="margin-top:0">送你一张券</h1>
@@ -79,40 +119,110 @@
       <div class="t2">凭此券见一面</div>
       <div class="t3">有效期：2027 全年<br>使用方式：想我的时候，截图发给我<br>备注：不可退换，必须兑现</div>
     </div>
-    <p class="from">—— <span id="fromOut">酥皮咸蛋黄女士</span>，2027.01.01</p>
+    <p class="from">—— <span id="fromOut">阿哲</span>，2027.01.01</p>
     <button class="btn" id="again">回到烟花 🎆</button>
+    <button class="makemine" data-makemine>我也要做一个 →</button>
   </section>
-
-  <!-- 演示面板：正式版隐藏 -->
-  <div class="panel" id="panel" style="display:none">
-    <p>演示版 · 改成 TA 的名字试试</p>
-    <div class="row">
-      <input id="inName" placeholder="收礼人名字" maxlength="8">
-      <input id="inFrom" placeholder="你的署名" maxlength="8">
-    </div>
-    <div class="row" style="margin-top:8px">
-      <input id="inBless" placeholder="一句祝福（可不填）" maxlength="60">
-    </div>
-  </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const screens=['s1','s2','s3'];
-function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));}
+const DEF={name:'小满',bless:'新的一年，愿你想要的都得到，得不到的都释怀。我们明年见。',from:'阿哲'};
+const screens=['s0','s1','s2','s3'];
+let mode='form'; // form | preview | gift
+function show(id){
+  screens.forEach(s=>$(s).classList.toggle('on',s===id));
+  $('backBtn').classList.toggle('on',mode==='preview'&&id!=='s0');
+  window.scrollTo(0,0);
+}
 
-// 倒计时到 2027-01-01 00:00 本地时间
+/* ---------- 参数解析 / 链接生成 ---------- */
+function parseParams(search){
+  const p=new URLSearchParams(search||'');
+  const name=(p.get('n')||'').trim().slice(0,12);
+  if(!name)return null;
+  return{
+    name,
+    bless:(p.get('b')||'').trim().slice(0,80)||DEF.bless,
+    from:(p.get('f')||'').trim().slice(0,12)||DEF.from
+  };
+}
+function buildLink(base,data){
+  const p=new URLSearchParams();
+  p.set('n',data.name);
+  if(data.bless&&data.bless!==DEF.bless)p.set('b',data.bless);
+  if(data.from&&data.from!==DEF.from)p.set('f',data.from);
+  return base.split('#')[0].split('?')[0]+'?'+p.toString();
+}
+function applyData(d){
+  document.querySelectorAll('.who').forEach(el=>el.textContent=d.name);
+  $('blessOut').textContent=d.bless;
+  $('fromOut').textContent=d.from;
+  document.title='把'+d.name+'的名字放进2027的烟花里';
+  const n=d.name.length;
+  $('nameFire').style.fontSize=n<=3?'64px':n<=5?'52px':n<=8?'42px':'34px';
+}
+function readForm(){
+  return{
+    name:$('inName').value.trim().slice(0,12),
+    bless:$('inBless').value.trim().slice(0,80)||DEF.bless,
+    from:$('inFrom').value.trim().slice(0,12)||DEF.from
+  };
+}
+function requireName(){
+  const d=readForm();
+  if(!d.name){
+    $('inName').classList.remove('err');void $('inName').offsetWidth;
+    $('inName').classList.add('err');$('inName').focus();
+    return null;
+  }
+  return d;
+}
+
+/* ---------- 填写页动作 ---------- */
+$('previewBtn').onclick=()=>{
+  const d=requireName();if(!d)return;
+  mode='preview';applyData(d);show('s1');
+};
+$('backBtn').onclick=()=>{mode='form';show('s0');};
+$('genBtn').onclick=async()=>{
+  const d=requireName();if(!d)return;
+  const link=buildLink(location.href,d);
+  $('linkOut').value=link;
+  $('linkBox').classList.add('on');
+  let copied=false;
+  try{await navigator.clipboard.writeText(link);copied=true;}
+  catch(e){
+    $('linkOut').select();
+    try{copied=document.execCommand('copy');}catch(_){}
+  }
+  $('linkTip').textContent=copied
+    ?'链接已复制，粘贴到微信发给TA就行 👇'
+    :'长按选中下面的链接复制，微信发给TA 👇';
+  $('linkBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+/* 礼物页「我也要做一个」→ 回填写页（去掉参数） */
+document.querySelectorAll('[data-makemine]').forEach(b=>{
+  b.onclick=()=>{location.href=location.pathname;};
+});
+
+/* ---------- 倒计时（零点后直接烟花） ---------- */
 const target=new Date('2027-01-01T00:00:00').getTime();
+let unlocked=false;
 function tick(){
-  let d=Math.max(0,target-Date.now());
+  let d=target-Date.now();
+  if(d<=0){
+    $('cd').textContent=0;$('ch').textContent='00';$('cm').textContent='00';$('cs').textContent='00';
+    if(!unlocked&&(mode==='gift'||mode==='preview')){unlocked=true;show('s2');boom(9);}
+    return;
+  }
   const day=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60,s=Math.floor(d/1e3)%60;
   $('cd').textContent=day;$('ch').textContent=String(h).padStart(2,'0');
   $('cm').textContent=String(m).padStart(2,'0');$('cs').textContent=String(s).padStart(2,'0');
-  if(d===0){show('s2');boom(9);}
 }
-tick();setInterval(tick,1000);
+setInterval(tick,1000);
 
-// 烟花
+/* ---------- 烟花 ---------- */
 const cv=$('sky'),ctx=cv.getContext('2d');let parts=[],raf=null;
 function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;}
 size();addEventListener('resize',size);
@@ -138,15 +248,21 @@ function loop(){
   ctx.globalAlpha=1;
   raf=parts.length?requestAnimationFrame(loop):(ctx.clearRect(0,0,cv.width,cv.height),null);
 }
-$('unlock').onclick=()=>{show('s2');boom(7);setTimeout(()=>boom(5),650);};
+$('unlock').onclick=()=>{unlocked=true;show('s2');boom(7);setTimeout(()=>boom(5),650);};
 $('more').onclick=()=>boom(6);
 $('toTicket').onclick=()=>{show('s3');boom(3);};
 $('again').onclick=()=>{show('s2');boom(6);};
 
-// 演示面板实时改名
-$('inName').oninput=e=>{const v=e.target.value.trim()||'皮蛋瘦肉粥先生';document.querySelectorAll('.who').forEach(el=>el.textContent=v);};
-$('inFrom').oninput=e=>{$('fromOut').textContent=e.target.value.trim()||'酥皮咸蛋黄女士';};
-$('inBless').oninput=e=>{$('blessOut').textContent=e.target.value.trim()||'2026年末刚巧赶上了你，是我最舍不得折算的运气。2027新的一年，愿我们不负相遇，越来越好。';};
+/* ---------- 入口：有参数=礼物，无参数=填写 ---------- */
+const gift=parseParams(location.search);
+if(gift){
+  mode='gift';applyData(gift);
+  if(Date.now()>=target){unlocked=true;show('s2');boom(9);}
+  else show('s1');
+}else{
+  mode='form';applyData(DEF);show('s0');
+}
+tick();
 </script>
 </body>
 </html>
